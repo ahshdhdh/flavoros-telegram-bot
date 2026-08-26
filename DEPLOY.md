@@ -1,13 +1,13 @@
-# 🤖 Telegram Bot — 24/7 Deploy (Koyeb)
+# 🤖 Telegram Bot — 24/7 Deploy (Vercel + Webhook)
 
-## Nima uchun Koyeb?
+## Nima uchun Vercel?
 
-| Xususiyat | Koyeb | Railway | Render |
-|-----------|-------|---------|--------|
-| Bepul tier | ✅ 512MB RAM, 0.1 CPU | ❌ Faqat $5 trial | ✅ Lekin 15 daqiqada uyquga ketadi |
-| Kredit karta | ❌ Kerak emas | ✅ Kerak | ❌ Kerak emas |
-| 24/7 ishlash | ✅ Doimiy | ✅ | ❌ Uyquga ketadi |
-| GitHub deploy | ✅ | ✅ | ✅ |
+| Xususiyat | Vercel | Koyeb | Railway | Render |
+|-----------|--------|-------|---------|--------|
+| Bepul | ✅ Cheksiz | ✅ 512MB | ❌ Pullik | ✅ Lekin uxlaydi |
+| Kredit karta | ❌ Kerak emas | ❌ | ✅ Kerak | ❌ |
+| 24/7 ishlash | ✅ Webhook | ✅ | ✅ | ❌ 15 daqiqada uxlaydi |
+| Webhook | ✅ Tabiiy | ✅ | ✅ | ✅ |
 
 ## Qo'llanma
 
@@ -15,28 +15,26 @@
 
 ```bash
 cd telegram-bot
-git init
 git add .
-git commit -m "Telegram bot ready for deploy"
-git remote add origin https://github.com/YOUR_USERNAME/REPO_NAME.git
-git push -u origin main
+git commit -m "Telegram bot webhook mode for Vercel"
+git push
 ```
 
-### 2. Koyeb ga deploy qilish
+### 2. Vercel ga deploy qilish
 
-1. [koyeb.com](https://koyeb.com) — GitHub account bilan kiring
-2. **"Create Service"** → **"Git"** ni tanlang
-3. GitHub repoingizni tanlang
+1. [vercel.com](https://vercel.com) — GitHub account bilan kiring
+2. **"Add New..."** → **"Project"** ni tanlang
+3. `ahshdhdh/flavoros-telegram-bot` repo ni tanlang
 4. Quyidagi sozlamalarni kiriting:
 
 | Sozlama | Qiymat |
 |---------|--------|
-| **Name** | `flavoros-telegram-bot` |
-| **Build Command** | `npm install` (avtomatik aniqlanadi) |
-| **Start Command** | `npm start` (avtomatik aniqlanadi) |
-| **Port** | Bo'sh qoldiring (worker kerak emas) |
+| **Framework Preset** | `Other` |
+| **Root Directory** | `./` (bo'sh qoldiring) |
+| **Build Command** | Bo'sh qoldiring |
+| **Output Directory** | Bo'sh qoldiring |
 
-5. **"Environment variables"** bo'limiga quyidagilarni kiriting:
+5. **"Environment Variables"** bo'limiga quyidagilarni kiriting:
 
 | Variable | Qiymat |
 |----------|--------|
@@ -46,49 +44,62 @@ git push -u origin main
 
 6. **"Deploy"** tugmasini bosing
 
-### 3. Tekshirish
+### 3. Webhook ni o'rnatish
 
-- Koyeb dashboard da **"Logs"** bo'limiga qarang
-- `🤖 Bot ishga tushdi: @your_bot_username` chiqishi kerak
+Deploy tugagandan keyin Vercel sizga URL beradi:
+`https://flavoros-telegram-bot-xxxx.vercel.app`
+
+Shu URL ni Telegram ga yuboring:
+
+```bash
+curl "https://api.telegram.org/bot<YOUR_TOKEN>/setWebhook?url=https://flavoros-telegram-bot-xxxx.vercel.app/api/index.js"
+```
+
+Yoki botni qayta ishga tushirganda avtomatik o'rnatiladi.
+
+### 4. Webhook ni tekshirish
+
+```bash
+curl "https://api.telegram.org/bot<YOUR_TOKEN>/getWebhookInfo"
+```
+
+`"url"` field da Vercel URL bo'lishi kerak.
+
+### 5. Tekshirish
+
+- Vercel dashboard da **"Logs"** bo'limiga qarang
 - Telegram da botga `/start` yozing
+- Bot javob berishi kerak
 
-### 4. Xatoliklar
+### 6. Xatoliklar
 
-- **"TELEGRAM_BOT_TOKEN topilmadi"** → Variables da token to'g'ri kiritilganini tekshiring
+- **"TELEGRAM_BOT_TOKEN topilmadi"** → Vercel Environment Variables da token to'g'ri kiritilganini tekshiring
 - **"Bot tokeni noto'g'ri"** → Token yangilab ko'ring
-- **"Polling xatolik"** → Internet ulanishini tekshiring
-
-### 5. Bot o'lib qolsa nima qilish kerak?
-
-Koyeb avtomatik qayta ishga tushiradi. Agar ishlamasa:
-
-- Dashboard → **"Redeploy"** tugmasini bosing
-- Logs dan xatolikni tekshiring
+- **"Webhook o'rnatilmagan"** → 3-qadamdagi curl buyrug'ini ishga tushiring
 
 ### Muhim:
 
-- Bot **long polling** ishlatadi — port kerak emas
+- Bot **webhook** ishlatadi — port kerak emas
 - Server (`ckht006j-3000.euw.devtunnels.ms`) ham ishlayotgan bo'lishi kerak
-- Koyeb bepul — kredit karta kerak emas
-- 512MB RAM yetarli bu bot uchun
+- Vercel bepul — kredit karta kerak emas
+- Webhook 24/7 ishlaydi — uxlamaydi
+- Har yangi deploy dan keyin webhook avtomatik yangilanadi
 
 ---
 
 ## Muqobil variantlar
 
-### Fly.io (kredit karta kerak)
+### Koyeb (kredit karta kerak emas)
 
-1. [fly.io](https://fly.io) — account yarating
-2. `fly auth login`
-3. `fly launch` — avtomatik sozlaydi
-4. `fly secrets set TELEGRAM_BOT_TOKEN=... OPERATOR_IDS=...`
-5. `fly deploy`
+1. [koyeb.com](https://koyeb.com) — GitHub bilan kiring
+2. "Create Service" → "Git" → repo tanlang
+3. Environment variables kiriting
+4. Deploy bosing
 
-### Render (15 daqiqada uyquga ketadi — tavsiya etilmaydi)
+### Oracle Cloud Free VPS (butunlay bepul)
 
-1. [render.com](https://render.com) — GitHub bilan kiring
-2. **"New Web Service"** → repo tanlang
-3. **Start Command:** `npm start`
-4. Environment variables kiriting
-
-> ⚠️ Render bepul tier'da 15 daqiqadan keyin uyquga ketadi. Telegram bot uchun mos emas.
+1. [cloud.oracle.com](https://cloud.oracle.com) — account yarating
+2. Free Tier VM yarating (4 yadro, 24GB RAM)
+3. SSH bilan kiring
+4. Node.js o'rnating
+5. Botni clone qilib, `npm start` ishga tushiring
