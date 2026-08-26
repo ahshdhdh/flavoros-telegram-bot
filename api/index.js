@@ -151,7 +151,33 @@ export default async function handler(req, res) {
     try {
       const update = req.body
       if (update) {
+        // Handlerlarning promiselarini yig'amiz
+        const promises = []
+
+        // sendMessage ni vaqtincha o'zgartiramiz
+        const origSend = bot.sendMessage.bind(bot)
+        bot.sendMessage = function (...args) {
+          const p = origSend(...args)
+          promises.push(p)
+          return p
+        }
+
+        // answerCallbackQuery ni vaqtincha o'zgartiramiz
+        const origAnswer = bot.answerCallbackQuery.bind(bot)
+        bot.answerCallbackQuery = function (...args) {
+          const p = origAnswer(...args)
+          promises.push(p)
+          return p
+        }
+
         bot.processUpdate(update)
+
+        // Xabarlarni yuborishni kutamiz
+        await Promise.allSettled(promises)
+
+        // Asl metodlarni qaytariramiz
+        bot.sendMessage = origSend
+        bot.answerCallbackQuery = origAnswer
       }
       return res.status(200).json({ ok: true })
     } catch (error) {
